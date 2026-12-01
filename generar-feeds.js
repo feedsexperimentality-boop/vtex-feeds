@@ -165,11 +165,11 @@ const FEEDS_INDICE = [
 
 // El cron corre en el minuto 7 de cada hora; las tiendas diarias pueden correr desde las 23,5 h.
 // Las tiendas "cada hora" esperan 50 minutos y la tarea corre en los minutos 7, 27 y 47 (en los
-// espacios de tiendas grandes, en el 17): la próxima es el primero de esos horarios después de la espera.
+// espacios de tiendas grandes, en los 17, 37 y 57): la próxima es el primero de esos horarios después de la espera.
 function proximaActualizacion(estado) {
   const horas = estado.frecuencia_horas || 1;
   const desde = Date.parse(estado.actualizado) + (horas > 1 ? horas * 3600e3 - 30 * 60e3 : 50 * 60e3);
-  const minutos = horas > 1 ? [17, 7, 27, 47] : [7, 27, 47];
+  const minutos = horas > 1 ? [7, 17, 27, 37, 47, 57] : [7, 27, 47];
   const hora = new Date(desde);
   hora.setUTCMinutes(0, 0, 0);
   for (let h = 0; h < 3; h++) {
@@ -291,7 +291,7 @@ ${historial.map((h) => `<tr><td>${fecha(h.fecha)}</td><td>${h.skus_encontrados =
 </div>`
       : `<p class="generando"><span class="punto"></span>Generando los feeds por primera vez. En catálogos grandes puede tardar varios minutos; los enlaces funcionarán cuando aparezca la fecha de actualización.</p>
 <div class="feeds">${filas}</div>`;
-    return `<section class="tienda" id="tienda-${html(t.slug)}" data-slug="${html(t.slug)}">
+    return `<section class="tienda" id="tienda-${html(t.slug)}" data-slug="${html(t.slug)}"${estado ? '' : ` data-pendiente="${html(`${base}/${t.slug}/estado.json`)}"`}>
 <header class="cabecera">
   <div><h2>${html(t.nombre)}</h2><a href="${html(t.dominio)}" target="_blank" rel="noopener">${html(t.dominio.replace(/^https?:\/\/(www\.)?/, ''))}</a></div>
   <div class="chips">${etiquetaPlataforma(t)}${estado ? `<span class="chip">${frecuencia}</span><span class="chip estado" data-estado="${html(proximaActualizacion(estado))}">Al día</span>` : '<span class="chip gris">Generando</span>'}</div>
@@ -513,6 +513,35 @@ function abrir(slug, desplazar) {
 items.forEach(function (i) { i.addEventListener('click', function () { abrir(i.getAttribute('data-abrir'), true); }); });
 var guardada = ''; try { guardada = localStorage.getItem('feeds-tienda') || ''; } catch (e) {}
 abrir(decodeURIComponent(location.hash.slice(1)) || guardada, false);
+// Tiendas que aún no tenían feeds al armar esta página (p. ej. recién agregadas a un espacio):
+// se consulta su estado directamente cada minuto, para mostrarlas listas sin esperar al próximo armado.
+function revisarPendientes() {
+  var pendientes = document.querySelectorAll('[data-pendiente]');
+  pendientes.forEach(function (sec) {
+    fetch(sec.getAttribute('data-pendiente') + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (e) {
+        if (!e || !e.actualizado) return;
+        sec.removeAttribute('data-pendiente');
+        var slug = sec.getAttribute('data-slug');
+        var skus = Number(e.skus || 0).toLocaleString('es-CO');
+        var frec = e.frecuencia_horas > 1 ? 'Diaria' : 'Cada hora';
+        var cuando = new Date(e.actualizado).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+        var p = sec.querySelector('.generando');
+        if (p) { p.className = 'aviso'; p.textContent = 'Feeds listos: ' + skus + ' SKUs publicados (' + cuando + '). Los enlaces ya funcionan; el detalle completo aparecerá en la próxima actualización de esta página.'; }
+        var chip = sec.querySelector('.chip.gris');
+        if (chip) { chip.classList.remove('gris'); chip.textContent = frec; }
+        var item = document.querySelector('[data-abrir="' + slug + '"]');
+        if (item) {
+          var luz = item.querySelector('.luz'); if (luz) luz.classList.remove('gris');
+          var small = item.querySelector('.item-texto small'); if (small) small.textContent = skus + ' SKUs · ' + frec;
+        }
+      })
+      .catch(function () {});
+  });
+  if (pendientes.length) setTimeout(revisarPendientes, 60000);
+}
+revisarPendientes();
 window.addEventListener('hashchange', function () { abrir(decodeURIComponent(location.hash.slice(1)), false); });
 
 var buscar = document.querySelector('.buscar');

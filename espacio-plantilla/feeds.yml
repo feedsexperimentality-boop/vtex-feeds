@@ -4,7 +4,9 @@ name: Feeds VTEX (espacio __N__)
 # se descargan del repositorio principal (vtex-feeds), así que aquí no hay nada que editar.
 on:
   schedule:
-    - cron: '17 * * * *'   # cada hora, minuto 17 (UTC); cada tienda grande se regenera una vez al día
+    # GitHub a veces salta ejecuciones: se programa 3 veces por hora para que una tienda nueva no espere
+    # horas. Cada tienda grande se regenera una vez al día (las demás ejecuciones terminan sin hacer nada).
+    - cron: '17,37,57 * * * *'
   workflow_dispatch:
     inputs:
       tienda:
