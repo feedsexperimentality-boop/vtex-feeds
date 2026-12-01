@@ -288,7 +288,7 @@ ${historial.length ? `<details><summary>Historial de actualizaciones (${historia
 ${historial.map((h) => `<tr><td>${fecha(h.fecha)}</td><td>${h.skus_encontrados == null ? '—' : numero(h.skus_encontrados)}</td>` +
   `<td>${numero(h.skus)}</td><td>${h.agotados == null ? '—' : numero(h.agotados)}</td><td>${textoCambios(h)}</td></tr>`).join('\n')}
 </tbody></table></div></details>` : '<span></span>'}
-<span>${estado.agotados ? `<a class="tecnico" href="${base}/${t.slug}/agotados.csv" download>Descargar agotados (${numero(estado.agotados)})</a> · ` : ''}<a class="tecnico" href="${base}/${t.slug}/estado.json" target="_blank">Estado técnico</a></span>
+<span>${estado.agotados && estado.lista_agotados ? `<a class="tecnico" href="${base}/${t.slug}/agotados.csv" download>Descargar agotados (${numero(estado.agotados)})</a> · ` : ''}<a class="tecnico" href="${base}/${t.slug}/estado.json" target="_blank">Estado técnico</a></span>
 </div>`
       : `<p class="generando"><span class="punto"></span>Generando los feeds por primera vez. En catálogos grandes puede tardar varios minutos; los enlaces funcionarán cuando aparezca la fecha de actualización.</p>
 <div class="feeds">${filas}</div>`;
@@ -682,6 +682,8 @@ async function generarTienda(t, previo) {
     agotados: conteo.agotados,
     // Productos agotados que VTEX reporta con precio 0; en catálogos grandes no se descargan.
     productos_sin_precio: rastreo.sin_precio || 0,
+    lista_agotados: true, // agotados.csv existe
+
     incompletos: conteo.incompletos,
     link_roto: conteo.link_roto,
     links_rotos: conteo.links_rotos,
