@@ -273,6 +273,7 @@ function escribirIndice(tiendas, uso, remotos) {
   <div class="metrica destacada"><span>Publicados con stock</span><strong>${numero(estado.skus)}</strong></div>
   <div class="metrica"><span>Agotados · no se envían</span><strong>${numero(estado.agotados)}</strong></div>
 </div>
+${estado.productos_sin_precio ? `<p class="aviso">${numero(estado.productos_sin_precio)} productos agotados aparecen en VTEX con precio 0 (en la tienda se ven como «No disponible»). Están incluidos en los agotados y en la lista descargable.</p>` : ''}
 ${estado.incompletos ? `<p class="aviso">${numero(estado.incompletos)} SKUs con stock no se envían porque les falta imagen o precio en VTEX.</p>` : ''}
 ${estado.link_roto ? `<details class="aviso"><summary>${numero(estado.link_roto)} SKUs no se envían porque su página no existe en la tienda (error 404). Corrígelo en VTEX.</summary>` +
   `<p>En VTEX → Catálogo → Productos, abre cada producto y quita los espacios del campo <b>Texto del link</b>:</p><ul>` +
@@ -287,7 +288,7 @@ ${historial.length ? `<details><summary>Historial de actualizaciones (${historia
 ${historial.map((h) => `<tr><td>${fecha(h.fecha)}</td><td>${h.skus_encontrados == null ? '—' : numero(h.skus_encontrados)}</td>` +
   `<td>${numero(h.skus)}</td><td>${h.agotados == null ? '—' : numero(h.agotados)}</td><td>${textoCambios(h)}</td></tr>`).join('\n')}
 </tbody></table></div></details>` : '<span></span>'}
-<a class="tecnico" href="${base}/${t.slug}/estado.json" target="_blank">Estado técnico</a>
+<span>${estado.agotados ? `<a class="tecnico" href="${base}/${t.slug}/agotados.csv" download>Descargar agotados (${numero(estado.agotados)})</a> · ` : ''}<a class="tecnico" href="${base}/${t.slug}/estado.json" target="_blank">Estado técnico</a></span>
 </div>`
       : `<p class="generando"><span class="punto"></span>Generando los feeds por primera vez. En catálogos grandes puede tardar varios minutos; los enlaces funcionarán cuando aparezca la fecha de actualización.</p>
 <div class="feeds">${filas}</div>`;
@@ -625,7 +626,7 @@ async function generarTienda(t, previo) {
   const fuentes = {};
   const productos = new Set();
   const skus = new Set();
-  const conteo = { encontrados: 0, agotados: 0, incompletos: 0, link_roto: 0, links_rotos: [] };
+  const conteo = { encontrados: 0, agotados: 0, incompletos: 0, link_roto: 0, links_rotos: [], lista_agotados: [] };
   const leer = t.plataforma === 'shopify' ? rastrearShopify : rastrear;
   const rastreo = await leer(t, (lote) => {
     for (const p of lote) {
@@ -658,6 +659,10 @@ async function generarTienda(t, previo) {
   if (feeds.includes('tiktok')) escribir(path.join(dir, 'tiktok.csv'), feedTikTok(paraFeed('tiktok'), t));
   if (feeds.includes('pinterest')) escribir(path.join(dir, 'pinterest.csv'), feedPinterest(paraFeed('pinterest'), t));
 
+  // Lista descargable de lo que no se envía por estar agotado (se puede revisar con el cliente).
+  escribir(path.join(dir, 'agotados.csv'), csv([['sku', 'producto', 'nombre', 'referencia', 'categoria', 'marca', 'precio', 'enlace'],
+    ...conteo.lista_agotados.map((i) => [i.id, i.grupo, i.titulo, i.mpn, i.categoria, i.marcaVtex || i.marca,
+      precio(i.oferta || i.precio, t.moneda), i.link])]));
   const cambios = registrarCambios(dir, items);
   const segundos = Math.round((Date.now() - inicio) / 1000);
   const actualizado = new Date().toISOString();
@@ -675,6 +680,8 @@ async function generarTienda(t, previo) {
     skus_encontrados: conteo.encontrados,
     skus: items.length,
     agotados: conteo.agotados,
+    // Productos agotados que VTEX reporta con precio 0; en catálogos grandes no se descargan.
+    productos_sin_precio: rastreo.sin_precio || 0,
     incompletos: conteo.incompletos,
     link_roto: conteo.link_roto,
     links_rotos: conteo.links_rotos,
@@ -748,7 +755,7 @@ async function pedir(url, intentos = 4) {
 
 function urlBusqueda(t, fq, desde, hasta) {
   const query = new URLSearchParams({ _from: desde, _to: hasta, sc: t.sc || 1 });
-  if (fq) query.set('fq', fq);
+  for (const f of [].concat(fq || [])) query.append('fq', f);
   if (t.region_id) query.set('regionId', t.region_id);
   // El firewall de VTEX rechaza "+" como espacio en fq; se envía %20.
   const qs = String(query).replace(/\+/g, '%20');
@@ -766,7 +773,7 @@ async function contar(t, fq) {
 
 // La API pública no pagina más allá de 2.500 productos. Los catálogos grandes
 // se dividen por rangos de precio hasta que cada grupo quede por debajo del tope.
-async function dividirPorPrecio(t, min, max) {
+async function dividirPorPrecio(t, min, max, info = {}) {
   const fq = `P:[${min} TO ${max}]`;
   const total = await contar(t, fq);
   if (total === 0) return [];
@@ -774,12 +781,35 @@ async function dividirPorPrecio(t, min, max) {
   // VTEX filtra con el precio de venta, que es 0 cuando el producto está agotado. Esos productos no se
   // publican (se exige stock y precio), así que si son demasiados se omiten y se pide desde 0,01.
   if (min === 0 && max - min < 2) {
-    console.log(`  ${total - await contar(t, `P:[0.01 TO ${max}]`)} productos agotados (precio 0) omitidos al dividir el catálogo`);
-    return dividirPorPrecio(t, 0.01, max);
+    info.sin_precio = total - await contar(t, `P:[0.01 TO ${max}]`);
+    console.log(`  ${info.sin_precio} productos agotados (precio 0) omitidos al dividir el catálogo`);
+    return dividirPorPrecio(t, 0.01, max, info);
   }
   if (max - min < 2) throw new Error(`más de ${LIMITE_VTEX} productos con precio cercano a ${min}; no se puede dividir`);
   const medio = Math.floor((min + max) / 2);
-  return [...await dividirPorPrecio(t, min, medio), ...await dividirPorPrecio(t, medio, max)];
+  return [...await dividirPorPrecio(t, min, medio, info), ...await dividirPorPrecio(t, medio, max, info)];
+}
+
+async function arbolCategorias(t) {
+  const r = await pedir(`https://${t.account}.vtexcommercestable.com.br/api/catalog_system/pub/category/tree/5`);
+  return r.json();
+}
+
+// Divide una consulta por categorías (y subcategorías) hasta que cada grupo quede bajo el tope de VTEX.
+async function dividirPorCategoria(t, fqBase, categorias, ruta = '/') {
+  const grupos = [];
+  for (const c of categorias || []) {
+    const fq = [fqBase, `C:${ruta}${c.id}/`];
+    const total = await contar(t, fq);
+    if (!total) continue;
+    if (total <= LIMITE_VTEX || !(c.children || []).length) {
+      if (total > LIMITE_VTEX) console.log(`  categoría ${c.name}: ${total} productos, solo se listan ${LIMITE_VTEX}`);
+      grupos.push({ fq, total: Math.min(total, LIMITE_VTEX) });
+    } else {
+      grupos.push(...await dividirPorCategoria(t, fqBase, c.children, `${ruta}${c.id}/`));
+    }
+  }
+  return grupos;
 }
 
 // ---------- Shopify ----------
@@ -859,7 +889,10 @@ function productoDesdeShopify(p, base) {
 
 async function rastrear(t, alRecibirLote) {
   const total = await contar(t, '');
-  const grupos = total <= LIMITE_VTEX ? [{ fq: '', total }] : await dividirPorPrecio(t, 0, PRECIO_MAXIMO);
+  const info = {};
+  const grupos = total <= LIMITE_VTEX ? [{ fq: '', total }] : await dividirPorPrecio(t, 0, PRECIO_MAXIMO, info);
+  // Los agotados con precio 0 no se pueden dividir por precio: se piden por categoría para listarlos en agotados.csv.
+  if (info.sin_precio) grupos.push(...await dividirPorCategoria(t, 'P:[0 TO 0]', await arbolCategorias(t)));
   const paginas = [];
   for (const g of grupos) {
     for (let desde = 0; desde < g.total; desde += PAGINA) paginas.push({ fq: g.fq, desde });
@@ -869,7 +902,7 @@ async function rastrear(t, alRecibirLote) {
     if (!Array.isArray(lote)) throw new Error('respuesta inesperada de VTEX');
     alRecibirLote(lote);
   });
-  return { total, grupos: grupos.length };
+  return { total, grupos: grupos.length, sin_precio: info.sin_precio || 0 };
 }
 
 async function enParalelo(lista, limite, tarea) {
@@ -930,7 +963,7 @@ function agregarItems(p, t, items, vistos, fuentes, conteo) {
       marcaId: String(p.brandId || ''),
       colecciones: Object.entries(p.productClusters || {}).map(([id, nombre]) => ({ id, nombre })),
     };
-    if (!item.disponible) { conteo.agotados++; continue; }
+    if (!item.disponible) { conteo.agotados++; conteo.lista_agotados.push(item); continue; }
     if (!item.titulo || !item.imagenes.length || !(item.precio > 0)) { conteo.incompletos++; continue; }
     fuentes[venta.fuente] = (fuentes[venta.fuente] || 0) + 1;
     items.push(item);
