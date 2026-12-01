@@ -1117,9 +1117,12 @@ function feedMeta(items, t) {
 
 // Categoría de la taxonomía de Google: primero la definida para la categoría principal de VTEX
 // ("categorias_google": {"Bebidas": "..."}), luego la de la tienda ("google_product_category").
+// Equivalencias por tienda: primero la subcategoría ("Supermercado > Bebidas"), luego la principal
+// ("Supermercado") y por último la categoría general de la tienda.
 function categoriaGoogle(i, t) {
-  const raiz = String(i.categoria || '').split(' > ')[0];
-  return (t.categorias_google && t.categorias_google[raiz]) || t.google_product_category || '';
+  const niveles = String(i.categoria || '').split(' > ');
+  const mapa = t.categorias_google || {};
+  return mapa[niveles.slice(0, 2).join(' > ')] || mapa[niveles[0]] || t.google_product_category || '';
 }
 
 const tresNiveles = (ruta) => String(ruta || '').split(' > ').slice(0, 3).join(' > ');
