@@ -156,5 +156,23 @@
       "material",
       "product_detail"
     ]
+  },
+  {
+    "slug": "sirena",
+    "nombre": "sirena",
+    "account": "gruporamos",
+    "dominio": "https://www.sirena.do",
+    "moneda": "DOP",
+    "sc": 1,
+    "marca": "",
+    "descripcion_default": "",
+    "ajuste_precio": 1,
+    "feeds": [
+      "meta",
+      "google",
+      "tiktok",
+      "pinterest"
+    ],
+    "espacio": 2
   }
 ]
