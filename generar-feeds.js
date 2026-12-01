@@ -742,6 +742,12 @@ async function dividirPorPrecio(t, min, max) {
   const total = await contar(t, fq);
   if (total === 0) return [];
   if (total <= LIMITE_VTEX) return [{ fq, total }];
+  // VTEX filtra con el precio de venta, que es 0 cuando el producto está agotado. Esos productos no se
+  // publican (se exige stock y precio), así que si son demasiados se omiten y se pide desde 0,01.
+  if (min === 0 && max - min < 2) {
+    console.log(`  ${total - await contar(t, `P:[0.01 TO ${max}]`)} productos agotados (precio 0) omitidos al dividir el catálogo`);
+    return dividirPorPrecio(t, 0.01, max);
+  }
   if (max - min < 2) throw new Error(`más de ${LIMITE_VTEX} productos con precio cercano a ${min}; no se puede dividir`);
   const medio = Math.floor((min + max) / 2);
   return [...await dividirPorPrecio(t, min, medio), ...await dividirPorPrecio(t, medio, max)];
