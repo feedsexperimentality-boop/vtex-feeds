@@ -54,7 +54,7 @@ jobs:
           node generar-feeds.js $TIENDA ${TIENDA:+--forzar} --fase=pequenas | tee pequenas.log
           codigo=${PIPESTATUS[0]}
           # Solo se publica si se regeneró alguna tienda (o si se pidió una tienda a mano).
-          if [ -n "$TIENDA" ] || grep -q ' productos · SKUs' pequenas.log; then echo "publicar=si" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$TIENDA" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || grep -q ' productos · SKUs' pequenas.log; then echo "publicar=si" >> "$GITHUB_OUTPUT"; fi
           exit $codigo
 
       - name: Guardar copia (pequeñas)

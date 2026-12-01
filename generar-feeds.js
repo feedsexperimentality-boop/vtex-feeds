@@ -586,6 +586,9 @@ function protegerPagina(pagina) {
 }
 
 function paginaBloqueo(cifrado, error) {
+  // Recuperación: solo la cuenta de GitHub de feeds (cuyo correo recibe la recuperación de GitHub)
+  // puede abrir estos enlaces y poner una contraseña nueva.
+  const repo = `https://github.com/${DUENO}/${REPO_PRINCIPAL}`;
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -602,6 +605,11 @@ h1 { font-size:18px; margin:0 0 6px; } p { font-size:13px; color:#6b7280; margin
 input { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #d1d5db; border-radius:8px; font:inherit; font-size:14px; }
 button { margin-top:12px; width:100%; padding:11px; border:0; border-radius:8px; font:inherit; font-weight:600; color:#fff; background:linear-gradient(90deg,#5bd16a,#0bbef0); cursor:pointer; }
 .error { color:#c0262d; font-size:13px; min-height:18px; margin:10px 0 0; }
+details { margin-top:6px; font-size:13px; color:#374151; }
+summary { cursor:pointer; color:#0a8fb8; font-weight:500; list-style:none; }
+summary::-webkit-details-marker { display:none; }
+ol { padding-left:18px; margin:10px 0 0; } li { margin-bottom:8px; line-height:1.45; }
+details a { color:#0a8fb8; }
 </style>
 </head>
 <body>
@@ -611,6 +619,14 @@ button { margin-top:12px; width:100%; padding:11px; border:0; border-radius:8px;
   <input id="clave" type="password" autocomplete="current-password" aria-label="Contraseña" autofocus>
   <button type="submit">Entrar</button>
   <p class="error" id="error">${error}</p>
+  <details>
+    <summary>¿Olvidaste la contraseña?</summary>
+    <ol>
+      <li>Entra a <a href="https://github.com/login" target="_blank" rel="noopener">GitHub</a> con la cuenta de feeds. Si no recuerdas su clave, usa «Forgot password?»: GitHub envía la recuperación al correo de feeds.</li>
+      <li>Escribe una contraseña nueva en <a href="${repo}/settings/secrets/actions/CLAVE_APP" target="_blank" rel="noopener">CLAVE_APP</a> y guarda con «Update secret».</li>
+      <li>Abre <a href="${repo}/actions/workflows/feeds.yml" target="_blank" rel="noopener">Feeds VTEX</a>, toca «Run workflow» y luego el botón verde. En unos 2 minutos la app pide la contraseña nueva.</li>
+    </ol>
+  </details>
 </form>
 <script>
 var CIFRADO = '${cifrado}';
