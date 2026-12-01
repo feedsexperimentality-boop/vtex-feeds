@@ -308,7 +308,7 @@ ${historial.map((h) => `<tr><td>${fecha(h.fecha)}</td><td>${h.skus_encontrados =
   <span class="item-texto"><strong>${html(t.nombre)} ${etiquetaPlataforma(t, true)}</strong><small>${estado ? `${numero(estado.skus)} SKUs · ${estado.frecuencia_horas > 1 ? 'Diaria' : 'Cada hora'}` : 'Generando…'}</small></span>
 </button>`).join('\n');
 
-  escribir(path.join(SALIDA, 'index.html'), `<!DOCTYPE html>
+  escribir(path.join(SALIDA, 'index.html'), protegerPagina(`<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -561,7 +561,98 @@ document.addEventListener('click', function (e) {
 </script>
 </body>
 </html>
-`);
+`));
+}
+
+// ---------- Contraseña de la app ----------
+// La página se publica cifrada (AES-GCM, clave derivada con PBKDF2 de la contraseña CLAVE_APP, que se
+// guarda como secreto del repositorio). Sin la contraseña no se ve ni cuántas tiendas hay. Los feeds
+// no cambian: siguen siendo enlaces públicos para las plataformas.
+const SAL_APP = 'vtex-feeds-experimentality-app';
+const ITERACIONES_APP = 310000;
+
+function protegerPagina(pagina) {
+  const clave = process.env.CLAVE_APP || '';
+  if (!clave) {
+    // En GitHub nunca se publica la app sin cifrar; en este computador sí, para probarla.
+    if (!process.env.GITHUB_ACTIONS) return pagina;
+    return paginaBloqueo('', 'La app no tiene contraseña configurada (secreto CLAVE_APP).');
+  }
+  const llave = crypto.pbkdf2Sync(clave, SAL_APP, ITERACIONES_APP, 32, 'sha256');
+  const iv = crypto.randomBytes(12);
+  const cifrador = crypto.createCipheriv('aes-256-gcm', llave, iv);
+  const datos = Buffer.concat([cifrador.update(pagina, 'utf8'), cifrador.final(), cifrador.getAuthTag()]);
+  return paginaBloqueo(Buffer.concat([iv, datos]).toString('base64'), '');
+}
+
+function paginaBloqueo(cifrado, error) {
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feeds de catálogo · Experimentality</title>
+<link rel="icon" href="https://www.experimentality.co/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:#f6f7f9; font-family:Poppins, system-ui, sans-serif; color:#111; padding:16px; box-sizing:border-box; }
+form { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:28px; width:100%; max-width:360px; box-shadow:0 8px 30px rgba(0,0,0,.05); }
+h1 { font-size:18px; margin:0 0 6px; } p { font-size:13px; color:#6b7280; margin:0 0 18px; }
+input { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #d1d5db; border-radius:8px; font:inherit; font-size:14px; }
+button { margin-top:12px; width:100%; padding:11px; border:0; border-radius:8px; font:inherit; font-weight:600; color:#fff; background:linear-gradient(90deg,#5bd16a,#0bbef0); cursor:pointer; }
+.error { color:#c0262d; font-size:13px; min-height:18px; margin:10px 0 0; }
+</style>
+</head>
+<body>
+<form id="acceso" hidden>
+  <h1>Feeds de catálogo</h1>
+  <p>Escribe la contraseña del equipo para entrar.</p>
+  <input id="clave" type="password" autocomplete="current-password" aria-label="Contraseña" autofocus>
+  <button type="submit">Entrar</button>
+  <p class="error" id="error">${error}</p>
+</form>
+<script>
+var CIFRADO = '${cifrado}';
+var GUARDADA = 'feeds-llave';
+function bytes(b64) { return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); }
+function descifrar(llave) {
+  var d = bytes(CIFRADO);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, llave, d.slice(12)).then(function (claro) {
+    return new TextDecoder().decode(claro);
+  });
+}
+function mostrar(html) { document.open(); document.write(html); document.close(); }
+function derivar(clave) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: new TextEncoder().encode('${SAL_APP}'), iterations: ${ITERACIONES_APP}, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  });
+}
+var form = document.getElementById('acceso'), err = document.getElementById('error');
+// ?salir olvida la contraseña en este navegador.
+if (/[?&]salir/.test(location.search)) { try { localStorage.removeItem(GUARDADA); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); }
+var guardada = null; try { guardada = localStorage.getItem(GUARDADA); } catch (e) {}
+(CIFRADO && guardada
+  ? crypto.subtle.importKey('raw', bytes(guardada), 'AES-GCM', false, ['decrypt']).then(descifrar).then(mostrar)
+  : Promise.reject()).catch(function () { form.hidden = false; document.getElementById('clave').focus(); });
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!CIFRADO) return;
+  err.textContent = 'Verificando…';
+  derivar(document.getElementById('clave').value).then(function (llave) {
+    return descifrar(llave).then(function (html) {
+      return crypto.subtle.exportKey('raw', llave).then(function (raw) {
+        try { localStorage.setItem(GUARDADA, btoa(String.fromCharCode.apply(null, new Uint8Array(raw)))); } catch (e) {}
+        return html;
+      });
+    });
+  }).then(mostrar, function () { err.textContent = 'Contraseña incorrecta.'; });
+});
+</script>
+</body>
+</html>
+`;
 }
 
 function productosPrevios(previo) {

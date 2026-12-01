@@ -48,6 +48,7 @@ jobs:
         continue-on-error: true
         env:
           TIENDA: ${{ inputs.tienda }}
+          CLAVE_APP: ${{ secrets.CLAVE_APP }}   # contraseña de la app (la página se publica cifrada)
         run: |
           set +e
           node generar-feeds.js $TIENDA ${TIENDA:+--forzar} --fase=pequenas | tee pequenas.log
@@ -91,6 +92,7 @@ jobs:
         continue-on-error: true
         env:
           TIENDA: ${{ inputs.tienda }}
+          CLAVE_APP: ${{ secrets.CLAVE_APP }}   # contraseña de la app (la página se publica cifrada)
         run: |
           set +e
           node generar-feeds.js $TIENDA ${TIENDA:+--forzar} --fase=grandes | tee grandes.log
