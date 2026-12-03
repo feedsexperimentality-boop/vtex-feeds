@@ -7,6 +7,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const resenas = require('./resenas');
 
 const RAIZ = __dirname;
 const SALIDA = path.join(RAIZ, 'public');
@@ -70,6 +71,15 @@ async function main() {
       console.error(`[${t.slug}] ERROR: ${error.message}. Se conservan los feeds anteriores.`);
     }
   }
+  // Reseñas de productos para Merchant Center: solo en el repositorio principal y en la fase de tiendas pequeñas.
+  let datosResenas = { tiendas: [], estados: {} };
+  if (!espacio) {
+    if (fase === 'grandes') datosResenas = await resenas.generarResenas(RAIZ, ayudasResenas, { filtro: '-' });
+    else {
+      datosResenas = await resenas.generarResenas(RAIZ, ayudasResenas, { filtro, forzar });
+      errores += datosResenas.errores;
+    }
+  }
   const uso = medirEspacio(espacio);
   if (!espacio) {
     // La app vive en el repositorio principal y reúne el estado de todos los espacios.
@@ -79,7 +89,7 @@ async function main() {
       .concat(await leerUsoEspacios(leerEspacios()));
     uso.alerta = uso.alerta || uso.espacios.some((e) => e.alerta);
     escribir(path.join(SALIDA, 'uso.json'), JSON.stringify(uso, null, 2));
-    escribirIndice(activas, uso, remotos);
+    escribirIndice(activas, uso, remotos, datosResenas);
   }
   if (errores) process.exitCode = 1;
 }
@@ -88,6 +98,7 @@ async function main() {
 function limpiarTiendasAjenas(propias) {
   const slugs = new Set(propias.map((t) => t.slug));
   for (const entrada of fs.readdirSync(SALIDA, { withFileTypes: true })) {
+    if (entrada.name === resenas.CARPETA) continue; // feeds de reseñas (los administra resenas.js)
     if (entrada.isDirectory() && /^[a-z0-9-]+$/.test(entrada.name) && !slugs.has(entrada.name)) {
       fs.rmSync(path.join(SALIDA, entrada.name), { recursive: true, force: true });
       console.log(`[${entrada.name}] carpeta retirada de este espacio`);
@@ -235,7 +246,7 @@ function etiquetaPlataforma(t, mini) {
   return `<span class="chip ${shopify ? 'shopify' : 'vtex'}${mini ? ' mini' : ''}">${shopify ? 'Shopify' : 'VTEX'}</span>`;
 }
 
-function escribirIndice(tiendas, uso, remotos) {
+function escribirIndice(tiendas, uso, remotos, datosResenas = { tiendas: [], estados: {} }) {
   const repo = `${DUENO}/${REPO_PRINCIPAL}`;
   const html = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -427,6 +438,18 @@ th { font-size:12px; color:var(--suave); font-weight:500; }
 .sin-resultados { font-size:13px; color:var(--suave); margin:8px 4px; }
 .detalle .tienda { margin-bottom:0; }
 .detalle .tienda[hidden] { display:none; }
+.pestanas { display:flex; gap:4px; justify-content:center; margin:-12px auto 28px; background:#efefef; border-radius:999px; padding:4px; width:max-content; max-width:100%; }
+.pestanas button { font:inherit; font-size:14px; font-weight:500; border:0; background:none; color:var(--suave); padding:8px 18px; border-radius:999px; cursor:pointer; }
+.pestanas button[aria-selected="true"] { background:#fff; color:var(--texto); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.vista[hidden] { display:none; }
+.estrellas { display:flex; flex-direction:column; gap:4px; margin:14px 0 4px; max-width:420px; font-size:13px; }
+.estrellas div { display:grid; grid-template-columns:36px 1fr 40px; gap:8px; align-items:center; }
+.estrellas i { height:8px; background:#eee; border-radius:999px; overflow:hidden; }
+.estrellas b { display:block; height:100%; background:#f5b301; border-radius:999px; }
+.estrellas small { color:var(--suave); }
+.pasos { margin-top:12px; font-size:13px; }
+.pasos ol { margin:8px 0 0; padding-left:20px; }
+.pasos li { margin-bottom:4px; }
 footer { text-align:center; color:var(--suave); font-size:13px; padding:0 16px 40px; }
 footer a { color:var(--suave); }
 /* Los controles de administración solo se muestran en navegadores activados con ?admin=expe */
@@ -443,6 +466,19 @@ body.admin .boton.solo-admin { display:inline-block !important; }
   <a class="boton solo-admin" href="https://github.com/${repo}/issues/new?template=nueva-tienda.yml" target="_blank" rel="noopener">+ Agregar tienda</a>
 </div></div>
 <main>
+<nav class="pestanas" role="tablist">
+  <button type="button" role="tab" data-pestana="feeds">Feeds de catálogo</button>
+  <button type="button" role="tab" data-pestana="resenas">Reseñas Merchant Center</button>
+</nav>
+<div class="vista" data-vista="resenas" hidden>
+<section class="hero">
+  <span class="pildora">Google Merchant Center · Calificaciones de productos</span>
+  <h1>Reseñas que se <span class="resaltado">actualizan</span> solas</h1>
+  <p>Las reseñas aprobadas en VTEX se convierten en el feed XML de Google (esquema 2.4). Copia el enlace y regístralo una vez en Merchant Center como fuente programada.</p>
+</section>
+${resenas.vistaResenas(datosResenas, { baseUrl: baseEspacio(0), repo, html, numero, fecha })}
+</div>
+<div class="vista" data-vista="feeds">
 <section class="hero">
   <span class="pildora">Meta · TikTok · Pinterest · Google Merchant Center</span>
   <h1>Feeds de catálogo que se <span class="resaltado">actualizan</span> solos</h1>
@@ -467,6 +503,7 @@ ${tiendas.length ? `<div class="espacio">
 </aside>
 <div class="detalle">${tarjetas}</div>
 </div>` : '<p class="vacio">Aún no hay tiendas. Pulsa “Agregar tienda”.</p>'}
+</div>
 </main>
 <footer>
   <span class="solo-admin"><a href="https://github.com/${repo}/actions" target="_blank" rel="noopener">Ver ejecuciones</a> ·
@@ -500,8 +537,8 @@ document.querySelectorAll('[data-estado]').forEach(function (el) {
 });
 
 // Lista lateral: muestra una tienda a la vez y recuerda la última elegida.
-var tarjetas = document.querySelectorAll('.detalle .tienda');
-var items = document.querySelectorAll('[data-abrir]');
+var tarjetas = document.querySelectorAll('[data-vista="feeds"] .detalle .tienda');
+var items = document.querySelectorAll('[data-vista="feeds"] [data-abrir]');
 function abrir(slug, desplazar) {
   var existe = document.getElementById('tienda-' + slug);
   if (!existe) slug = items.length ? items[0].getAttribute('data-abrir') : '';
@@ -509,11 +546,11 @@ function abrir(slug, desplazar) {
   items.forEach(function (i) { i.classList.toggle('activo', i.getAttribute('data-abrir') === slug); });
   try { localStorage.setItem('feeds-tienda', slug); } catch (e) {}
   if (location.hash !== '#' + slug) history.replaceState(null, '', '#' + slug);
-  if (desplazar && window.innerWidth <= 860) document.querySelector('.detalle').scrollIntoView({ behavior: 'smooth' });
+  if (desplazar && window.innerWidth <= 860) document.querySelector('[data-vista="feeds"] .detalle').scrollIntoView({ behavior: 'smooth' });
 }
 items.forEach(function (i) { i.addEventListener('click', function () { abrir(i.getAttribute('data-abrir'), true); }); });
 var guardada = ''; try { guardada = localStorage.getItem('feeds-tienda') || ''; } catch (e) {}
-abrir(decodeURIComponent(location.hash.slice(1)) || guardada, false);
+if (!/^#resenas/.test(location.hash)) abrir(decodeURIComponent(location.hash.slice(1)) || guardada, false);
 // Tiendas que aún no tenían feeds al armar esta página (p. ej. recién agregadas a un espacio):
 // se consulta su estado directamente cada minuto, para mostrarlas listas sin esperar al próximo armado.
 function revisarPendientes() {
@@ -543,13 +580,53 @@ function revisarPendientes() {
   if (pendientes.length) setTimeout(revisarPendientes, 60000);
 }
 revisarPendientes();
-window.addEventListener('hashchange', function () { abrir(decodeURIComponent(location.hash.slice(1)), false); });
+// Pestañas: Feeds de catálogo y Reseñas Merchant Center. La de reseñas usa el hash #resenas/<tienda>.
+var tarjetasR = document.querySelectorAll('[data-vista="resenas"] .detalle .tienda');
+var itemsR = document.querySelectorAll('[data-vista="resenas"] [data-abrir]');
+function abrirResena(slug, desplazar) {
+  if (!document.getElementById('resena-' + slug)) slug = itemsR.length ? itemsR[0].getAttribute('data-abrir') : '';
+  tarjetasR.forEach(function (t) { t.hidden = t.getAttribute('data-slug') !== slug; });
+  itemsR.forEach(function (i) { i.classList.toggle('activo', i.getAttribute('data-abrir') === slug); });
+  try { localStorage.setItem('feeds-resena', slug); } catch (e) {}
+  var h = '#resenas' + (slug ? '/' + slug : '');
+  if (location.hash !== h) history.replaceState(null, '', h);
+  if (desplazar && window.innerWidth <= 860) document.querySelector('[data-vista="resenas"] .detalle').scrollIntoView({ behavior: 'smooth' });
+}
+itemsR.forEach(function (i) { i.addEventListener('click', function () { abrirResena(i.getAttribute('data-abrir'), true); }); });
+function mostrarVista(vista) {
+  document.querySelectorAll('.vista').forEach(function (v) { v.hidden = v.getAttribute('data-vista') !== vista; });
+  document.querySelectorAll('[data-pestana]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-pestana') === vista)); });
+}
+function desdeHash() {
+  var h = decodeURIComponent(location.hash.slice(1));
+  if (/^resenas/.test(h)) {
+    mostrarVista('resenas');
+    var guardadaR = ''; try { guardadaR = localStorage.getItem('feeds-resena') || ''; } catch (e) {}
+    abrirResena(h.split('/')[1] || guardadaR, false);
+  } else {
+    mostrarVista('feeds');
+    if (h) abrir(h, false);
+  }
+}
+document.querySelectorAll('[data-pestana]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (b.getAttribute('data-pestana') === 'resenas') { location.hash = 'resenas'; return; }
+    var g = ''; try { g = localStorage.getItem('feeds-tienda') || ''; } catch (e) {}
+    mostrarVista('feeds'); abrir(g, false);
+  });
+});
+desdeHash();
+window.addEventListener('hashchange', desdeHash);
 
-var buscar = document.querySelector('.buscar');
-if (buscar) buscar.addEventListener('input', function () {
-  var q = buscar.value.trim().toLowerCase(), visibles = 0;
-  items.forEach(function (i) { var ok = i.getAttribute('data-buscar').indexOf(q) >= 0; i.hidden = !ok; if (ok) visibles++; });
-  document.querySelector('.sin-resultados').hidden = visibles > 0;
+document.querySelectorAll('.vista').forEach(function (vista) {
+  var buscar = vista.querySelector('.buscar');
+  if (!buscar) return;
+  var propios = vista.querySelectorAll('[data-abrir]');
+  buscar.addEventListener('input', function () {
+    var q = buscar.value.trim().toLowerCase(), visibles = 0;
+    propios.forEach(function (i) { var ok = i.getAttribute('data-buscar').indexOf(q) >= 0; i.hidden = !ok; if (ok) visibles++; });
+    vista.querySelector('.sin-resultados').hidden = visibles > 0;
+  });
 });
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-copiar]');
@@ -1313,6 +1390,8 @@ function escribir(archivo, contenido) {
   fs.writeFileSync(temporal, contenido, 'utf8');
   fs.renameSync(temporal, archivo);
 }
+
+const ayudasResenas = { salida: SALIDA, rastrear, enParalelo, refId, xml, escribir, leerJson };
 
 function leerJson(archivo) {
   try { return JSON.parse(fs.readFileSync(archivo, 'utf8').replace(/^﻿/, '')); } catch (_) { return null; }

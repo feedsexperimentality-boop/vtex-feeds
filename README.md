@@ -96,3 +96,22 @@ Los archivos quedan en `public/<slug>/`.
 - Para tiendas grandes, programar la descarga en Meta/TikTok/Pinterest/Google **una vez al día** (no cada hora): el feed no cambia más seguido y así no se consume el ancho de banda de GitHub Pages (límite blando de 100 GB/mes y 1 GB por sitio; cada archivo debe pesar menos de 100 MB).
 - GitHub desactiva los workflows programados de un repositorio sin commits durante 60 días; envía un correo antes y se reactiva con un clic.
 - Si una ejecución falla, GitHub envía un correo al dueño del repositorio.
+
+## Reseñas Merchant Center
+
+Pestaña **Reseñas Merchant Center** de la app: genera el feed XML de calificaciones de productos de Google (esquema 2.4) con las reseñas aprobadas de la app nativa de VTEX `vtex.reviews-and-ratings`, leídas con la misma consulta pública de la página de producto (sin AppKey). Se actualiza cada 6 h.
+
+```
+https://<usuario>.github.io/<repositorio>/resenas/<slug>/resenas.xml
+https://<usuario>.github.io/<repositorio>/resenas/<slug>/estado.json
+```
+
+Para agregar una tienda, editar `resenas.json`:
+
+```json
+{ "slug": "mitienda", "nombre": "Mi Tienda", "account": "mitiendaco", "dominio": "https://www.mitienda.com", "publicador": "Mi Tienda", "pais": "CO", "idioma": "es" }
+```
+
+Opcionales: `frecuencia_horas`, `favicon`, `activo: false`. Cada reseña lleva GTIN (EAN), marca, MPN (RefId) y el ID del SKU para que Google la asocie al producto. Google borra las reseñas que dejan de venir en el archivo; por eso, si VTEX devuelve menos de la mitad que la vez anterior, se conserva el feed anterior. Las reseñas sin texto no se envían (Google exige el comentario).
+
+En Merchant Center: **Fuentes de datos → Fuentes de reseñas de productos → Añadir → enlace al archivo**, con descarga diaria. Google exige mínimo 50 reseñas en total.
