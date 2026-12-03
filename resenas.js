@@ -97,7 +97,9 @@ function datosProducto(p, t, refId) {
     // RefId del SKU; si no tiene, la referencia del producto.
     mpns: [...new Set(skus.map(refId).filter(Boolean)
       .concat(skus.some(refId) ? [] : [limpio(p.productReference)].filter((r) => r && !gtinValido(r))))],
-    skus: [...new Set(skus.map((s) => String(s.itemId)))],
+    // El ID del producto en Merchant Center (integración de VTEX con Google) es <producto>_<sku>,
+    // p. ej. 14210_13585. Se envía primero ese formato y luego el ID del SKU solo, por si la tienda usa otro.
+    skus: [...new Set(skus.flatMap((s) => [`${p.productId}_${s.itemId}`, String(s.itemId)]))],
   };
 }
 
@@ -133,6 +135,11 @@ function xmlResena(r, prod, t, xml) {
   ].filter(Boolean).join('');
 }
 
+function celdaCsv(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 function feedXml(resenas, t, xml) {
   const publicador = t.publicador || t.nombre;
   const favicon = t.favicon ? `<favicon>${xml(t.favicon)}</favicon>` : '';
@@ -154,6 +161,7 @@ async function generarResenasTienda(t, previo, ayudas) {
   const bloques = [];
   const conteo = { productos_con_resenas: 0, omitidas_sin_texto: 0, omitidas_sin_fecha: 0, suma: 0, estrellas: [0, 0, 0, 0, 0] };
   const vistas = new Set();
+  const filas = []; // lista legible de las reseñas para la app y el CSV
   await enParalelo([...productos.values()], PARALELO, async (p) => {
     const lista = await resenasDeProducto(t, String(p.productId));
     const aprobadas = lista.filter((r) => r.approved !== false && Number(r.rating) >= 1 && !vistas.has(r.id));
@@ -168,6 +176,9 @@ async function generarResenasTienda(t, previo, ayudas) {
       conteo.suma += nota;
       conteo.estrellas[Math.round(nota) - 1]++;
       bloques.push(xmlResena(r, prod, t, xml));
+      filas.push({ id: r.id, fecha: fechaIso(r.reviewDateTime), estrellas: nota, autor: limpio(r.reviewerName),
+        titulo: limpio(r.title), texto: limpio(r.text), producto: prod.nombre, url: prod.url,
+        id_merchant: prod.skus.filter((x) => x.includes('_')).join(' '), verificada: r.verifiedPurchaser === true });
       publicadas++;
     }
     if (publicadas) conteo.productos_con_resenas++;
@@ -184,6 +195,12 @@ async function generarResenasTienda(t, previo, ayudas) {
   fs.mkdirSync(dir, { recursive: true });
   bloques.sort(); // orden estable: el archivo solo cambia cuando cambian las reseñas
   escribir(path.join(dir, 'resenas.xml'), feedXml(bloques, t, xml));
+  filas.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+  escribir(path.join(dir, 'lista.json'), JSON.stringify(filas));
+  // BOM para que Excel abra bien las tildes.
+  escribir(path.join(dir, 'resenas.csv'), '﻿' + [['id_resena', 'fecha', 'estrellas', 'autor', 'titulo', 'comentario', 'producto', 'url_producto', 'id_producto_merchant', 'compra_verificada']]
+    .concat(filas.map((f) => [f.id, f.fecha.slice(0, 10), f.estrellas, f.autor, f.titulo, f.texto, f.producto, f.url, f.id_merchant, f.verificada ? 'sí' : 'no']))
+    .map((fila) => fila.map(celdaCsv).join(',')).join('\n') + '\n');
 
   const actualizado = new Date().toISOString();
   const anterior = (previo && previo.resenas) || 0;
@@ -247,7 +264,24 @@ function proximaActualizacion(estado) {
 }
 
 // Vista "Reseñas Merchant Center" de la app. Devuelve el HTML de la pestaña.
-function vistaResenas({ tiendas, estados }, { baseUrl, repo, html, numero, fecha }) {
+const MAX_TABLA = 3000; // reseñas que se muestran en la tabla de la app; el CSV las trae todas
+
+function tablaResenas(lista, total, csv, html, numero) {
+  if (!lista || !lista.length) return '';
+  const filas = lista.slice(0, MAX_TABLA).map((f) => `<tr data-buscar="${html(`${f.id} ${f.producto} ${f.texto} ${f.titulo} ${f.autor} ${f.id_merchant}`.toLowerCase())}">` +
+    `<td class="nota">${'★'.repeat(Math.round(f.estrellas))}</td>` +
+    `<td class="texto">${f.titulo ? `<b>${html(f.titulo)}</b> ` : ''}${html(f.texto)}<small>${html(f.autor || 'Anónimo')}${f.verificada ? ' · compra verificada' : ''}</small></td>` +
+    `<td class="texto"><a href="${html(f.url)}" target="_blank" rel="noopener">${html(f.producto || f.url)}</a><small>ID en Merchant: ${html(f.id_merchant || '—')}</small></td>` +
+    `<td>${html(f.fecha.slice(0, 10))}</td><td><code>${html(f.id)}</code></td></tr>`).join('');
+  return `<details class="ver-resenas"><summary>Ver reseñas (${numero(total)})</summary>
+<div class="ver-cabecera"><input type="search" class="buscar-resena" placeholder="Buscar por ID de la reseña (el que muestra Merchant), producto o texto…" aria-label="Buscar reseña">
+<a class="tecnico" href="${csv}" download>Descargar CSV</a></div>
+${lista.length > MAX_TABLA ? `<p class="sutil">Se muestran las ${numero(MAX_TABLA)} más recientes; el CSV trae todas.</p>` : ''}
+<div class="tabla"><table class="tabla-resenas"><thead><tr><th>Estrellas</th><th>Reseña</th><th>Producto</th><th>Fecha</th><th>ID de la reseña</th></tr></thead><tbody>${filas}</tbody></table></div>
+<p class="sutil sin-coincidencias" hidden>Ninguna reseña coincide.</p></details>`;
+}
+
+function vistaResenas({ tiendas, estados }, { baseUrl, repo, html, numero, fecha, salida, leerJson }) {
   const ordenadas = tiendas.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const formulario = `https://github.com/${repo}/issues/new?template=nueva-resena.yml`;
   if (!ordenadas.length) {
@@ -283,6 +317,7 @@ ${faltan ? `<p class="aviso">Google necesita al menos ${numero(e.minimo_google |
 ${e.omitidas_sin_texto ? `<p class="aviso">${numero(e.omitidas_sin_texto)} reseñas solo tienen estrellas, sin comentario: Google exige texto, así que no se envían.</p>` : ''}
 ${barras}
 ${enlace}
+${tablaResenas(leerJson && leerJson(path.join(salida, CARPETA, t.slug, 'lista.json')), e.resenas, `${baseUrl}/${CARPETA}/${t.slug}/resenas.csv`, html, numero)}
 <details class="pasos"><summary>Cómo registrarlo en Merchant Center</summary><ol>
   <li>En Merchant Center: <b>Configuración → Fuentes de datos → Fuentes de reseñas de productos</b> (o <b>Reseñas → Reseñas de productos → Añadir reseñas</b>).</li>
   <li>Elige <b>Añadir reseñas de productos desde un archivo → Introduce un enlace a tu archivo</b>, pega el enlace de arriba y programa la descarga <b>diaria</b>.</li>

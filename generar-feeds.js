@@ -448,6 +448,15 @@ th { font-size:12px; color:var(--suave); font-weight:500; }
 .estrellas b { display:block; height:100%; background:#f5b301; border-radius:999px; }
 .estrellas small { color:var(--suave); }
 .pasos { margin-top:12px; font-size:13px; }
+.ver-resenas { margin-top:14px; font-size:13px; }
+.espacio > *, .tienda { min-width:0; }
+.ver-cabecera { display:flex; gap:10px; align-items:center; margin-top:10px; }
+.ver-cabecera input { font:inherit; font-size:13px; background:#fafafa; }
+.tabla-resenas td { vertical-align:top; }
+.tabla-resenas td.texto { white-space:normal; min-width:220px; max-width:360px; }
+.tabla-resenas td small { display:block; color:var(--suave); font-size:12px; margin-top:2px; }
+.tabla-resenas td.nota { color:#f5b301; letter-spacing:1px; }
+.tabla-resenas tr[hidden] { display:none; }
 .pasos ol { margin:8px 0 0; padding-left:20px; }
 .pasos li { margin-bottom:4px; }
 footer { text-align:center; color:var(--suave); font-size:13px; padding:0 16px 40px; }
@@ -476,7 +485,7 @@ body.admin .boton.solo-admin { display:inline-block !important; }
   <h1>Reseñas que se <span class="resaltado">actualizan</span> solas</h1>
   <p>Las reseñas aprobadas en VTEX se convierten en el feed XML de Google (esquema 2.4). Copia el enlace y regístralo una vez en Merchant Center como fuente programada.</p>
 </section>
-${resenas.vistaResenas(datosResenas, { baseUrl: baseEspacio(0), repo, html, numero, fecha })}
+${resenas.vistaResenas(datosResenas, { baseUrl: baseEspacio(0), repo, html, numero, fecha, salida: SALIDA, leerJson })}
 </div>
 <div class="vista" data-vista="feeds">
 <section class="hero">
@@ -620,6 +629,16 @@ document.querySelectorAll('[data-pestana]').forEach(function (b) {
 });
 desdeHash();
 window.addEventListener('hashchange', desdeHash);
+// Buscador de la tabla "Ver reseñas": por ID de la reseña (el que muestra Merchant Center), producto o texto.
+document.querySelectorAll('.ver-resenas').forEach(function (bloque) {
+  var campo = bloque.querySelector('.buscar-resena');
+  var filasR = bloque.querySelectorAll('tbody tr');
+  campo.addEventListener('input', function () {
+    var q = campo.value.trim().toLowerCase(), n = 0;
+    filasR.forEach(function (f) { var ok = f.getAttribute('data-buscar').indexOf(q) >= 0; f.hidden = !ok; if (ok) n++; });
+    bloque.querySelector('.sin-coincidencias').hidden = n > 0;
+  });
+});
 
 document.querySelectorAll('.vista').forEach(function (vista) {
   var buscar = vista.querySelector('.buscar');
