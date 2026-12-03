@@ -9,13 +9,12 @@ permissions:
   issues: write
   actions: write
 
-# Una solicitud a la vez para no pisar cambios en tiendas.json.
-concurrency:
-  group: tiendas
-  cancel-in-progress: false
-
 jobs:
   exclusiones:
+    # Una solicitud a la vez para no pisar cambios en tiendas.json (en el job: ver agregar-tienda.yml).
+    concurrency:
+      group: tiendas
+      cancel-in-progress: false
     if: contains(github.event.issue.labels.*.name, 'excluir') && github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 10

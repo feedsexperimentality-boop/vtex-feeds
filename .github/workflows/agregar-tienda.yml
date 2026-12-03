@@ -9,10 +9,6 @@ permissions:
   issues: write
   actions: write
 
-# Una solicitud a la vez para no pisar cambios en tiendas.json.
-concurrency:
-  group: tiendas
-  cancel-in-progress: false
 
 jobs:
   # Solicitudes de personas sin permiso: se responden y se cierran sin hacer cambios.
@@ -28,6 +24,11 @@ jobs:
           gh issue close "$NUMERO" --repo "$GITHUB_REPOSITORY" --reason "not planned"
 
   agregar:
+    # Una solicitud a la vez para no pisar cambios. Va en el job (no en el workflow): cada issue nuevo dispara
+    # todos los workflows de formularios, y en una cola compartida GitHub cancela la corrida que estaba esperando.
+    concurrency:
+      group: tiendas
+      cancel-in-progress: false
     # Solo el dueño del repositorio puede agregar tiendas.
     if: contains(github.event.issue.labels.*.name, 'nueva-tienda') && github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest

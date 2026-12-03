@@ -9,10 +9,6 @@ permissions:
   issues: write
   actions: write
 
-# Comparte la cola con "Agregar tienda" para no pisar cambios al subir archivos.
-concurrency:
-  group: tiendas
-  cancel-in-progress: false
 
 jobs:
   rechazar:
@@ -27,6 +23,11 @@ jobs:
           gh issue close "$NUMERO" --repo "$GITHUB_REPOSITORY" --reason "not planned"
 
   revisar:
+    # Una solicitud a la vez para no pisar cambios. Va en el job (no en el workflow): cada issue nuevo dispara
+    # todos los workflows de formularios, y en una cola compartida GitHub cancela la corrida que estaba esperando.
+    concurrency:
+      group: tiendas
+      cancel-in-progress: false
     if: contains(github.event.issue.labels.*.name, 'resenas') && github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 10
