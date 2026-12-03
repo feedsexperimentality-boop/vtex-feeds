@@ -1,0 +1,24 @@
+name: Agregar tienda de reseñas
+description: Pega la URL de una tienda y revisa qué app de reseñas usa. Si usa la de VTEX, se crea su feed de reseñas para Merchant Center.
+title: "Reseñas: nueva tienda"
+labels: ["resenas"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pega la dirección de la tienda y pulsa **Create** (Crear). En 1 o 2 minutos esta página te dice qué app de reseñas usa y qué hacer:
+        - **App de reseñas de VTEX:** se agrega sola y aparece en la pestaña *Reseñas Merchant Center* con el enlace para Google.
+        - **Proveedor aprobado por Google** (Yotpo, Trustvox, Bazaarvoice…): las reseñas se activan desde el panel del proveedor.
+        - **Otra app:** hace falta un conector nuevo.
+  - type: input
+    id: url
+    attributes:
+      label: URL de la tienda
+      placeholder: https://www.mitienda.com
+    validations:
+      required: true
+  - type: input
+    id: nombre
+    attributes:
+      label: Nombre de la tienda (opcional)
+      placeholder: Mi Tienda

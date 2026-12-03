@@ -463,7 +463,7 @@ body.admin .boton.solo-admin { display:inline-block !important; }
 <body>
 <div class="barra"><div class="barra-in">
   <a class="logo" href="https://www.experimentality.co/es" target="_blank" rel="noopener"><img src="https://www.experimentality.co/logo-light.svg" alt="Experimentality"><span>Feeds de catálogo</span></a>
-  <a class="boton solo-admin" href="https://github.com/${repo}/issues/new?template=nueva-tienda.yml" target="_blank" rel="noopener">+ Agregar tienda</a>
+  <a class="boton solo-admin" id="agregar" href="https://github.com/${repo}/issues/new?template=nueva-tienda.yml" data-feeds="https://github.com/${repo}/issues/new?template=nueva-tienda.yml" data-resenas="https://github.com/${repo}/issues/new?template=nueva-resena.yml" target="_blank" rel="noopener">+ Agregar tienda</a>
 </div></div>
 <main>
 <nav class="pestanas" role="tablist">
@@ -596,6 +596,9 @@ itemsR.forEach(function (i) { i.addEventListener('click', function () { abrirRes
 function mostrarVista(vista) {
   document.querySelectorAll('.vista').forEach(function (v) { v.hidden = v.getAttribute('data-vista') !== vista; });
   document.querySelectorAll('[data-pestana]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-pestana') === vista)); });
+  // El botón "+ Agregar tienda" abre el formulario de la pestaña activa.
+  var agregar = document.getElementById('agregar');
+  if (agregar) agregar.href = agregar.getAttribute(vista === 'resenas' ? 'data-resenas' : 'data-feeds');
 }
 function desdeHash() {
   var h = decodeURIComponent(location.hash.slice(1));

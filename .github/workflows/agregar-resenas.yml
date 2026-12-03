@@ -1,0 +1,125 @@
+name: Agregar tienda de reseñas
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+# Comparte la cola con "Agregar tienda" para no pisar cambios al subir archivos.
+concurrency:
+  group: tiendas
+  cancel-in-progress: false
+
+jobs:
+  rechazar:
+    if: contains(github.event.issue.labels.*.name, 'resenas') && github.event.issue.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body "🔒 Solo el equipo puede agregar tiendas. Pídeselo a quien administra los feeds."
+          gh issue close "$NUMERO" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+
+  revisar:
+    if: contains(github.event.issue.labels.*.name, 'resenas') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Revisar la app de reseñas y registrar la tienda
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CUERPO: ${{ github.event.issue.body }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          campo() { printf '%s\n' "$CUERPO" | awk -v t="$1" 'index($0, "### " t) == 1 {f=1; next} /^### /{f=0} f && NF {print; exit}'; }
+          url=$(campo "URL")
+          nombre=$(campo "Nombre")
+          [ "$nombre" = "_No response_" ] && nombre=""
+
+          r=$(node agregar-resenas.js "$url" "$nombre" | tail -n 1 || true)
+          if [ "$(jq -r '.ok' <<<"$r" 2>/dev/null)" != "true" ]; then
+            printf '❌ %s\n\nRevisa la URL y vuelve a crear la solicitud.\n' "$(jq -r '.error // "No se pudo procesar la URL."' <<<"$r" 2>/dev/null)" > respuesta.md
+            gh issue comment "$NUMERO" --body-file respuesta.md
+            gh issue close "$NUMERO" --reason "not planned"
+            exit 0
+          fi
+
+          caso=$(jq -r '.caso' <<<"$r")
+          dominio=$(jq -r '.dominio' <<<"$r")
+          plataforma=$(jq -r '.plataforma' <<<"$r")
+          agregadores=$(jq -r '.agregadores | join(", ")' <<<"$r")
+          otras=$(jq -r '.otras | join(", ")' <<<"$r")
+          muestra=$(jq -r 'if .muestra then "\(.muestra.resenas) reseñas en \(.muestra.productos) de los \(.muestra.revisados) productos revisados" else "" end' <<<"$r")
+          app="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+
+          case "$caso" in
+            vtex)
+              slug=$(jq -r '.slug' <<<"$r")
+              tienda=$(jq -r '.nombre' <<<"$r")
+              if ! git diff --quiet resenas.json; then
+                git config user.name "github-actions[bot]"
+                git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+                git add resenas.json
+                git commit -qm "Agregar tienda de reseñas $slug"
+                git pull -q --rebase
+                git push -q
+              fi
+              gh workflow run feeds.yml -f tienda="$slug"
+              if [ "$(jq -r '.nueva' <<<"$r")" = "true" ]; then estado="agregada"; else estado="ya estaba registrada"; fi
+              {
+                echo "✅ **$tienda** $estado: usa la **app de reseñas de VTEX** (muestra: $muestra)."
+                echo
+                echo "Enlace para Merchant Center (funciona en unos 5 minutos, cuando termine de leer todas las reseñas):"
+                echo
+                echo "$app/resenas/$slug/resenas.xml"
+                echo
+                echo "Revísala en la app, pestaña **Reseñas Merchant Center**: ahí verás el total real y si cumple el mínimo de 50 reseñas de Google."
+                if [ -n "$agregadores" ]; then
+                  echo
+                  echo "⚠️ La tienda también tiene **$agregadores**, que es un proveedor aprobado por Google. Si la mayoría de sus reseñas están allí, conviene activarlas desde ese proveedor; no registres las dos fuentes con las mismas reseñas."
+                fi
+              } > respuesta.md
+              cierre=completed ;;
+            agregador)
+              {
+                echo "ℹ️ $dominio usa **$agregadores**, un proveedor de reseñas aprobado por Google."
+                echo
+                echo "No hace falta un feed nuestro: las reseñas se envían a Merchant Center desde el panel del proveedor (opción de Google Shopping / Product Ratings). Puede depender del plan contratado."
+              } > respuesta.md
+              cierre="not planned" ;;
+            vtex_vacia)
+              {
+                echo "⚠️ $dominio tiene la app de reseñas de VTEX instalada, pero no encontramos reseñas aprobadas ($muestra)."
+                echo
+                echo "No se agregó. Cuando la tienda tenga reseñas aprobadas (Google pide mínimo 50), vuelve a crear la solicitud."
+              } > respuesta.md
+              cierre="not planned" ;;
+            conector)
+              {
+                echo "🔧 $dominio (plataforma: $plataforma) usa **${otras:-una app de reseñas que no reconocemos}**. Hace falta un conector nuevo para leer sus reseñas."
+                echo
+                echo "Deja esta solicitud abierta y pídele al equipo que agregue el conector."
+              } > respuesta.md
+              cierre="" ;;
+            *)
+              {
+                echo "❌ No encontramos ninguna app de reseñas en $dominio (plataforma: $plataforma)."
+                echo
+                echo "Si la tienda sí muestra reseñas, deja esta solicitud abierta con el enlace de un producto que las tenga."
+              } > respuesta.md
+              cierre="" ;;
+          esac
+          gh issue comment "$NUMERO" --body-file respuesta.md
+          [ -n "$cierre" ] && gh issue close "$NUMERO" --reason "$cierre" || true

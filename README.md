@@ -106,7 +106,7 @@ https://<usuario>.github.io/<repositorio>/resenas/<slug>/resenas.xml
 https://<usuario>.github.io/<repositorio>/resenas/<slug>/estado.json
 ```
 
-Para agregar una tienda, editar `resenas.json`:
+Para agregar una tienda: en la pestaña de reseñas (modo administrador) pulsa **+ Agregar tienda** y pega la URL. El formulario revisa qué app de reseñas usa la tienda: si es la de VTEX con reseñas aprobadas, la agrega sola; si es un proveedor aprobado por Google (Yotpo, Trustvox, Bazaarvoice…), indica activarlo desde su panel; si es otra app, avisa que hace falta un conector. También se puede editar `resenas.json` a mano:
 
 ```json
 { "slug": "mitienda", "nombre": "Mi Tienda", "account": "mitiendaco", "dominio": "https://www.mitienda.com", "publicador": "Mi Tienda", "pais": "CO", "idioma": "es" }

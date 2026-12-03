@@ -250,4 +250,7 @@ function fallar(mensaje) {
   process.exitCode = 1;
 }
 
-main();
+// También lo usa agregar-resenas.js.
+module.exports = { normalizarUrl, descargar, detectarCuenta, detectarShopify, mismoDominio, crearSlug, nombreDesdeDominio };
+
+if (require.main === module) main();

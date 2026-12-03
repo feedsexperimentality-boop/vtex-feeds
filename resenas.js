@@ -249,9 +249,9 @@ function proximaActualizacion(estado) {
 // Vista "Reseñas Merchant Center" de la app. Devuelve el HTML de la pestaña.
 function vistaResenas({ tiendas, estados }, { baseUrl, repo, html, numero, fecha }) {
   const ordenadas = tiendas.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  const editar = `https://github.com/${repo}/edit/main/resenas.json`;
+  const formulario = `https://github.com/${repo}/issues/new?template=nueva-resena.yml`;
   if (!ordenadas.length) {
-    return `<p class="vacio">Aún no hay tiendas con reseñas. <a class="enlace solo-admin" href="${editar}" target="_blank" rel="noopener">Agregar en resenas.json</a></p>`;
+    return `<p class="vacio">Aún no hay tiendas con reseñas. <a class="enlace solo-admin" href="${formulario}" target="_blank" rel="noopener">+ Agregar tienda</a></p>`;
   }
   const tarjetas = ordenadas.map((t) => {
     const e = estados[t.slug];
@@ -318,7 +318,7 @@ ${historial.map((h) => `<tr><td>${fecha(h.fecha)}</td><td>${numero(h.resenas)}</
   <input type="search" class="buscar" placeholder="Buscar tienda…" aria-label="Buscar tienda">
   <nav class="lista">${lista}</nav>
   <p class="sin-resultados" hidden>No hay tiendas con ese nombre.</p>
-  <a class="enlace solo-admin" style="margin:8px 4px 0" href="${editar}" target="_blank" rel="noopener">+ Agregar tienda (resenas.json)</a>
+  <a class="enlace solo-admin" style="margin:8px 4px 0" href="${formulario}" target="_blank" rel="noopener">+ Agregar tienda</a>
 </aside>
 <div class="detalle">${tarjetas}</div>
 </div>`;
