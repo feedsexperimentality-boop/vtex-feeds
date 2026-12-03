@@ -393,7 +393,7 @@ h2 { margin:0; font-size:20px; font-weight:600; }
 .marca { font-style:normal; width:26px; height:26px; border-radius:7px; display:grid; place-items:center; color:#fff; font-size:13px; font-weight:700; }
 .marca-meta { background:#0866ff; } .marca-tiktok { background:#111; } .marca-pinterest { background:#e60023; } .marca-google { background:#34a853; }
 input { width:100%; min-width:0; font:13px ui-monospace, "Cascadia Code", Consolas, monospace; color:#334155; padding:8px 10px; border:1px solid var(--borde); border-radius:8px; background:#fafafa; }
-.copiar { font:inherit; font-size:13px; font-weight:500; padding:8px 14px; border-radius:8px; border:1px solid var(--borde); background:#fff; cursor:pointer; transition:border-color .15s, color .15s; }
+.copiar { font:inherit; font-size:13px; font-weight:500; padding:8px 14px; border-radius:8px; border:1px solid var(--borde); background:#fff; color:var(--texto); cursor:pointer; transition:border-color .15s, color .15s; }
 .copiar:hover { border-color:var(--verde); }
 .copiar.ok { background:var(--verde-suave); border-color:var(--verde); color:var(--verde-texto); }
 .fuera { font-size:11px; font-weight:600; color:var(--aviso); background:var(--aviso-fondo); border-radius:999px; padding:1px 7px; }
@@ -683,7 +683,7 @@ body { margin:0; min-height:100vh; display:grid; place-items:center; background:
 form { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:28px; width:100%; max-width:360px; box-shadow:0 8px 30px rgba(0,0,0,.05); }
 h1 { font-size:18px; margin:0 0 6px; } p { font-size:13px; color:#6b7280; margin:0 0 18px; }
 input { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #d1d5db; border-radius:8px; font:inherit; font-size:14px; }
-button { margin-top:12px; width:100%; padding:11px; border:0; border-radius:8px; font:inherit; font-weight:600; color:#fff; background:linear-gradient(90deg,#5bd16a,#0bbef0); cursor:pointer; }
+#acceso button { margin-top:12px; width:100%; padding:11px; border:0; border-radius:8px; font:inherit; font-weight:600; color:#fff; background:linear-gradient(90deg,#5bd16a,#0bbef0); cursor:pointer; }
 .error { color:#c0262d; font-size:13px; min-height:18px; margin:10px 0 0; }
 details { margin-top:6px; font-size:13px; color:#374151; }
 summary { cursor:pointer; color:#0a8fb8; font-weight:500; list-style:none; }
