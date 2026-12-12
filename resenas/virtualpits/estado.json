@@ -1,0 +1,184 @@
+{
+  "tienda": "Virtualpits",
+  "actualizado": "2026-12-12T17:27:12.647Z",
+  "frecuencia_horas": 6,
+  "duracion_segundos": 168,
+  "productos_revisados": 2627,
+  "productos_con_resenas": 99,
+  "resenas": 112,
+  "promedio": 4.93,
+  "estrellas": [
+    0,
+    0,
+    0,
+    8,
+    104
+  ],
+  "omitidas_sin_texto": 0,
+  "omitidas_sin_fecha": 0,
+  "minimo_google": 50,
+  "historial": [
+    {
+      "fecha": "2026-12-12T17:27:12.647Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-12T02:44:42.251Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-11T20:49:22.006Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-11T09:10:07.449Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-10T20:20:23.705Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-10T14:18:21.825Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-10T02:57:12.835Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-09T18:21:36.189Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-09T11:49:41.004Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 2
+    },
+    {
+      "fecha": "2026-12-09T00:25:07.610Z",
+      "resenas": 110,
+      "productos": 97,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-08T13:36:48.495Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-08T02:29:01.831Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-07T18:21:15.625Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-07T12:14:35.464Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-06T21:28:29.257Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-06T13:20:49.120Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-05T22:55:41.153Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-05T16:40:48.915Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-05T07:33:02.531Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-05T00:03:50.094Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-04T17:15:08.344Z",
+      "resenas": 112,
+      "productos": 99,
+      "nuevas": 1
+    },
+    {
+      "fecha": "2026-12-04T08:24:51.537Z",
+      "resenas": 111,
+      "productos": 98,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-03T23:52:40.264Z",
+      "resenas": 111,
+      "productos": 98,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-03T16:24:49.278Z",
+      "resenas": 113,
+      "productos": 101,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-03T15:55:25.964Z",
+      "resenas": 113,
+      "productos": 101,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-03T15:45:18.350Z",
+      "resenas": 113,
+      "productos": 101,
+      "nuevas": 0
+    },
+    {
+      "fecha": "2026-12-03T15:21:10.679Z",
+      "resenas": 113,
+      "productos": 101,
+      "nuevas": 113
+    }
+  ]
+}
