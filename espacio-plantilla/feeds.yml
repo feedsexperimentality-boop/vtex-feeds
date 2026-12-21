@@ -40,7 +40,7 @@ jobs:
       - name: Traer el código y las tiendas del repositorio principal
         run: |
           mkdir -p .github
-          for archivo in generar-feeds.js tiendas.json espacios.json .github/guardar-rama-feeds.sh; do
+          for archivo in generar-feeds.js resenas.js tiendas.json espacios.json .github/guardar-rama-feeds.sh; do
             curl -fsSL "$PRINCIPAL/$archivo?t=$(date +%s)" -o "$archivo"
           done
 
