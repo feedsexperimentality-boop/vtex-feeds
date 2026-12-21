@@ -239,5 +239,24 @@
       "Hogar > Escolares y oficina": "Office Supplies",
       "Sticker Coleccionables": "Arts & Entertainment > Hobbies & Creative Arts > Collectibles"
     }
+  },
+  {
+    "slug": "tienda",
+    "nombre": "Tienda Yamaha",
+    "account": "yamaha",
+    "dominio": "https://tienda.incolmotos-yamaha.com.co",
+    "moneda": "COP",
+    "sc": 1,
+    "marca": "",
+    "descripcion_default": "",
+    "ajuste_precio": 1,
+    "feeds": [
+      "meta",
+      "google",
+      "tiktok",
+      "pinterest"
+    ],
+    "google_product_category": "Vehicles & Parts > Vehicle Parts & Accessories",
+    "espacio": 3
   }
 ]
