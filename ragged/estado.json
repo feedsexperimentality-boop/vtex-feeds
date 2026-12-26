@@ -1,0 +1,341 @@
+{
+  "tienda": "Ragged",
+  "actualizado": "2026-12-26T08:52:28.950Z",
+  "frecuencia_horas": 1,
+  "duracion_segundos": 5,
+  "productos_vtex": 1491,
+  "productos": 1491,
+  "grupos_de_precio": 1,
+  "skus_encontrados": 9078,
+  "skus": 8473,
+  "agotados": 605,
+  "productos_sin_precio": 0,
+  "lista_agotados": true,
+  "incompletos": 0,
+  "link_roto": 0,
+  "links_rotos": [],
+  "cambios": {
+    "nuevos": 5,
+    "modificados": 2144,
+    "eliminados": 15
+  },
+  "fuente_precio": {
+    "base": 8473
+  },
+  "feeds": [
+    "meta",
+    "google",
+    "tiktok",
+    "pinterest"
+  ],
+  "exclusiones": [],
+  "excluidos": {
+    "meta": 0,
+    "google": 0,
+    "tiktok": 0,
+    "pinterest": 0
+  },
+  "config": "BsXyvxms6fm4",
+  "historial": [
+    {
+      "fecha": "2026-12-26T08:52:28.950Z",
+      "skus": 8473,
+      "skus_encontrados": 9078,
+      "agotados": 605,
+      "incompletos": 0,
+      "nuevos": 5,
+      "modificados": 2144,
+      "eliminados": 15
+    },
+    {
+      "fecha": "2026-12-26T02:14:41.385Z",
+      "skus": 8483,
+      "skus_encontrados": 9077,
+      "agotados": 594,
+      "incompletos": 0,
+      "nuevos": 1,
+      "modificados": 2,
+      "eliminados": 34
+    },
+    {
+      "fecha": "2026-12-25T21:55:35.671Z",
+      "skus": 8516,
+      "skus_encontrados": 9084,
+      "agotados": 568,
+      "incompletos": 0,
+      "nuevos": 9,
+      "modificados": 23,
+      "eliminados": 21
+    },
+    {
+      "fecha": "2026-12-25T16:52:51.433Z",
+      "skus": 8528,
+      "skus_encontrados": 9081,
+      "agotados": 553,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 393,
+      "eliminados": 33
+    },
+    {
+      "fecha": "2026-12-25T09:32:55.964Z",
+      "skus": 8561,
+      "skus_encontrados": 9093,
+      "agotados": 532,
+      "incompletos": 0,
+      "nuevos": 3,
+      "modificados": 3661,
+      "eliminados": 11
+    },
+    {
+      "fecha": "2026-12-25T02:29:27.984Z",
+      "skus": 8569,
+      "skus_encontrados": 9098,
+      "agotados": 529,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 3,
+      "eliminados": 9
+    },
+    {
+      "fecha": "2026-12-24T22:05:22.143Z",
+      "skus": 8578,
+      "skus_encontrados": 9098,
+      "agotados": 520,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 9,
+      "eliminados": 25
+    },
+    {
+      "fecha": "2026-12-24T17:15:07.604Z",
+      "skus": 8603,
+      "skus_encontrados": 9101,
+      "agotados": 498,
+      "incompletos": 0,
+      "nuevos": 1,
+      "modificados": 9,
+      "eliminados": 5
+    },
+    {
+      "fecha": "2026-12-24T16:19:10.751Z",
+      "skus": 8607,
+      "skus_encontrados": 9103,
+      "agotados": 496,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 20,
+      "eliminados": 7
+    },
+    {
+      "fecha": "2026-12-24T15:19:13.752Z",
+      "skus": 8614,
+      "skus_encontrados": 9103,
+      "agotados": 489,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 31,
+      "eliminados": 4
+    },
+    {
+      "fecha": "2026-12-24T14:19:10.861Z",
+      "skus": 8618,
+      "skus_encontrados": 9103,
+      "agotados": 485,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 59,
+      "eliminados": 6
+    },
+    {
+      "fecha": "2026-12-24T13:13:48.093Z",
+      "skus": 8624,
+      "skus_encontrados": 9105,
+      "agotados": 481,
+      "incompletos": 0,
+      "nuevos": 1,
+      "modificados": 320,
+      "eliminados": 17
+    },
+    {
+      "fecha": "2026-12-24T10:07:36.198Z",
+      "skus": 8640,
+      "skus_encontrados": 9105,
+      "agotados": 465,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 2365,
+      "eliminados": 14
+    },
+    {
+      "fecha": "2026-12-24T02:50:40.508Z",
+      "skus": 8654,
+      "skus_encontrados": 9108,
+      "agotados": 454,
+      "incompletos": 0,
+      "nuevos": 1,
+      "modificados": 0,
+      "eliminados": 16
+    },
+    {
+      "fecha": "2026-12-23T22:15:07.634Z",
+      "skus": 8669,
+      "skus_encontrados": 9108,
+      "agotados": 439,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 0,
+      "eliminados": 2
+    },
+    {
+      "fecha": "2026-12-23T21:18:49.432Z",
+      "skus": 8671,
+      "skus_encontrados": 9112,
+      "agotados": 441,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 0,
+      "eliminados": 5
+    },
+    {
+      "fecha": "2026-12-23T20:18:32.232Z",
+      "skus": 8676,
+      "skus_encontrados": 9113,
+      "agotados": 437,
+      "incompletos": 0,
+      "nuevos": 3,
+      "modificados": 0,
+      "eliminados": 3
+    },
+    {
+      "fecha": "2026-12-23T19:18:37.348Z",
+      "skus": 8676,
+      "skus_encontrados": 9111,
+      "agotados": 435,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 0,
+      "eliminados": 3
+    },
+    {
+      "fecha": "2026-12-23T18:18:43.033Z",
+      "skus": 8679,
+      "skus_encontrados": 9118,
+      "agotados": 439,
+      "incompletos": 0,
+      "nuevos": 57,
+      "modificados": 0,
+      "eliminados": 11
+    },
+    {
+      "fecha": "2026-12-23T17:18:32.758Z",
+      "skus": 8633,
+      "skus_encontrados": 9063,
+      "agotados": 430,
+      "incompletos": 0,
+      "nuevos": 61,
+      "modificados": 0,
+      "eliminados": 11
+    },
+    {
+      "fecha": "2026-12-23T16:18:27.443Z",
+      "skus": 8583,
+      "skus_encontrados": 8627,
+      "agotados": 44,
+      "incompletos": 0,
+      "nuevos": 1,
+      "modificados": 10,
+      "eliminados": 56
+    },
+    {
+      "fecha": "2026-12-23T15:18:35.834Z",
+      "skus": 8638,
+      "skus_encontrados": 8818,
+      "agotados": 180,
+      "incompletos": 0,
+      "nuevos": 1,
+      "modificados": 0,
+      "eliminados": 5
+    },
+    {
+      "fecha": "2026-12-23T14:18:46.456Z",
+      "skus": 8642,
+      "skus_encontrados": 8818,
+      "agotados": 176,
+      "incompletos": 0,
+      "nuevos": 63,
+      "modificados": 0,
+      "eliminados": 3
+    },
+    {
+      "fecha": "2026-12-23T13:18:36.141Z",
+      "skus": 8582,
+      "skus_encontrados": 8756,
+      "agotados": 174,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 12,
+      "eliminados": 3
+    },
+    {
+      "fecha": "2026-12-23T12:18:34.164Z",
+      "skus": 8585,
+      "skus_encontrados": 8756,
+      "agotados": 171,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 0,
+      "eliminados": 8
+    },
+    {
+      "fecha": "2026-12-23T10:36:31.760Z",
+      "skus": 8593,
+      "skus_encontrados": 8756,
+      "agotados": 163,
+      "incompletos": 0,
+      "nuevos": 2,
+      "modificados": 0,
+      "eliminados": 10
+    },
+    {
+      "fecha": "2026-12-23T03:16:37.846Z",
+      "skus": 8601,
+      "skus_encontrados": 8756,
+      "agotados": 155,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 0,
+      "eliminados": 17
+    },
+    {
+      "fecha": "2026-12-23T02:09:57.756Z",
+      "skus": 8618,
+      "skus_encontrados": 8759,
+      "agotados": 141,
+      "incompletos": 0,
+      "nuevos": 2,
+      "modificados": 0,
+      "eliminados": 13
+    },
+    {
+      "fecha": "2026-12-23T00:43:57.883Z",
+      "skus": 8629,
+      "skus_encontrados": 8759,
+      "agotados": 130,
+      "incompletos": 0,
+      "nuevos": 27,
+      "modificados": 0,
+      "eliminados": 4
+    },
+    {
+      "fecha": "2026-12-22T22:59:08.334Z",
+      "skus": 8606,
+      "skus_encontrados": 8734,
+      "agotados": 128,
+      "incompletos": 0,
+      "nuevos": 0,
+      "modificados": 0,
+      "eliminados": 39
+    }
+  ]
+}

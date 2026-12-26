@@ -1,0 +1,35 @@
+{
+  "espacio": 0,
+  "bytes": 39389610,
+  "limite": 1073741824,
+  "porcentaje": 3.7,
+  "archivo_mayor": "ragged/google.xml",
+  "archivo_mayor_bytes": 15246751,
+  "limite_archivo": 104857600,
+  "alerta": false,
+  "espacios": [
+    {
+      "numero": 0,
+      "bytes": 39389610,
+      "porcentaje": 3.7
+    },
+    {
+      "numero": 1,
+      "bytes": 127928218,
+      "porcentaje": 11.9,
+      "alerta": false
+    },
+    {
+      "numero": 2,
+      "bytes": 39021325,
+      "porcentaje": 3.6,
+      "alerta": false
+    },
+    {
+      "numero": 3,
+      "bytes": 20778527,
+      "porcentaje": 1.9,
+      "alerta": false
+    }
+  ]
+}
