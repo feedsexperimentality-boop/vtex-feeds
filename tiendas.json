@@ -269,6 +269,10 @@
     "marca": "",
     "descripcion_default": "",
     "ajuste_precio": 1,
+    "google_excluir_destinos": [
+      "Free_local_listings",
+      "Local_inventory_ads"
+    ],
     "feeds": [
       "meta",
       "google",
