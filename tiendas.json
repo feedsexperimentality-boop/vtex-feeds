@@ -258,5 +258,22 @@
     ],
     "google_product_category": "Vehicles & Parts > Vehicle Parts & Accessories",
     "espacio": 3
+  },
+  {
+    "slug": "comodisimos",
+    "nombre": "colchones comodisimos",
+    "account": "colchonescomodisimos",
+    "dominio": "https://www.comodisimos.com",
+    "moneda": "COP",
+    "sc": 1,
+    "marca": "",
+    "descripcion_default": "",
+    "ajuste_precio": 1,
+    "feeds": [
+      "meta",
+      "google",
+      "tiktok",
+      "pinterest"
+    ]
   }
 ]
